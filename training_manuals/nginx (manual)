@@ -1,0 +1,113 @@
+# install nginx in local:-
+sudo apt update
+sudo apt install nginx
+
+# install nginx via ppa:-
+sudo apt update
+sudo apt install curl gnupg2 ca-certificates lsb-release
+curl -fsSL https://nginx.org/keys/nginx_signing.key | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/nginx.gpg
+
+# add nginx repo:-
+# Stable version
+echo "deb [arch=amd64] http://nginx.org/packages/ubuntu $(lsb_release -cs) nginx" | sudo tee /etc/apt/sources.list.d/nginx.list
+
+# Or mainline version (latest features)
+echo "deb [arch=amd64] http://nginx.org/packages/mainline/ubuntu $(lsb_release -cs) nginx" | sudo tee /etc/apt/sources.list.d/nginx.list
+
+# install
+sudo apt update
+sudo apt install nginx
+
+
+# install nginx in local via source:-
+wget http://nginx.org/download/nginx-1.29.3.tar.gz
+tar -zxvf nginx-1.29.3.tar.gz
+cd nginx-1.29.3
+
+make (build tool used to compile and build software)
+sudo make install
+
+sudo /usr/sbin/nginx
+sudo nginx -t   # test configuration
+sudo nginx -s reload
+
+
+
+
+# to create a nginx container using docker:-
+services:
+  nginx:
+    image: nginx
+    container_name: nginx
+    ports:
+      - "80:80" 
+    volumes:
+      - ./data:/etc/nginx/conf.d
+      - ./html:/usr/share/nginx/html
+    networks:
+      - nginx-net
+
+networks:
+  nginx-net:
+    driver: bridge 
+
+# now create data/nginx.conf 
+server {
+    listen 80;
+    server_name localhost;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+   location /api/ {
+        proxy_pass http://node:4000/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+}
+
+# now create html/index.html
+
+# now run the compose file
+docker compose up -d
+
+# hit the url:-
+http:\\localhost or 127.0.0.1
+it will show the content
+
+# now set up the reverse proxy:- (user hit rqst to nginx and nginx give that rqst to backend ) (forwards client request to backend)
+# create a backend container and dont expose port 
+services:
+  node:
+    image: node:20
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    command: sh -c "npm install && npm start"
+    networks:
+      - nginx-net
+
+networks:
+  nginx-net:
+    driver: bridge 
+ 
+# create the backend/server.js and exose port 4000 (listen) and api endpoint (/hello)
+# create backend/package.json
+# now edit the nginx.conf file and location 
+location /api/ {
+        proxy_pass http://node:4000/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+# now run compose file:-
+docker compose up -d
+
+
+# hit the url:-
+http:\\localhost\api\hello or 127.0.0.1
+it will show the backend content
+

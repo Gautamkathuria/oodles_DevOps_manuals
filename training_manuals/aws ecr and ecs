@@ -1,0 +1,18 @@
+# create aws ecr in aws console:-
+1. create a registry -> view push commands
+
+# now create image from the dockerfile:-
+1. docker build -t <image_name> .
+2. docker tag <image_name>:latest <aws_account_id>.dkr.ecr.<region>.amazonaws.com/<repository_name>:latest
+3. aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <aws_account_id>.dkr.ecr.<region>.amazonaws.com
+4. docker push <aws_account_id>.dkr.ecr.<region>.amazonaws.com/<repository_name>:latest
+
+# now create aws ecs in aws console:-
+1. create a cluster -> create
+2. create a task definition -> select fargate -> configure task and container definitions -> add container -> provide image url from ecr -> set memory and cpu -> create
+3. now create a service inside cluster  -> select fargate -> select task definition created above -> next step -> set number of desired tasks -> next step -> next step -> create service
+4. now go to cluster -> select service created above -> click on tasks -> select the running task -> click on public ip to see the application running
+5. to update the application, repeat the steps to create a new image and push to ecr, then update the service in ecs to use the new image.
+# now access the application using the public ip of the running task.
+
+

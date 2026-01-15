@@ -1,0 +1,96 @@
+# create a adminer container:
+adminer:
+    image: adminer
+    container_name: adminer
+    restart: always
+    ports:
+      - "8084:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql_db
+    depends_on:
+      - mysql_db
+      - postgres
+    networks:                            # important to add network same as database
+      - db_net
+
+# Access adminer GUI at http://localhost:8084
+# login with the following details:-
+# System: MySQL or PostgreSQL
+# Server: mysql_db or postgres
+# Username: as per your database user
+# Password: as per your database password
+# Database: as per your database name
+
+
+
+
+# now set up mongodb compass to connect to the mongo db container
+wget https://downloads.mongodb.com/compass/mongodb-compass_1.46.10_amd64.deb
+sudo dpkg -i mongodb-compass_1.46.10_amd64.deb
+or 
+sudo apt install ./mongodb-compass_1.46.10_amd64.deb
+# open mongodb compass
+mongodb-compass 
+
+# now connect to mongo db using the following connection string:-
+mongodb://readonly:readonly123@localhost:27017/mydb?authSource=admin
+# username: readonly
+# password: readonly123
+# auth database: admin
+
+# now set up mongodb atlas to connect to the mongo db container
+# go to https://www.mongodb.com/cloud/atlas/register to create a free account
+# create a cluster
+# go to database access -> add new database user
+# username: iwhf
+# password: Iwhf@1234
+# user privileges: read and write to any database
+# go to network access -> add ip address -> allow access from anywhere 0.0.0.0
+# go to clusters -> connect -> mongocompass -> connect your application
+# copy the connection string and update the username and password
+mongodb://iwhf:Iwhf@1234@cluster0-shard-00-
+
+# now connect atlas using mongodb compass
+# open mongodb compass
+mongodb-compass
+# now connect to mongo db using the following connection string 
+#when going to connect -> mongo-compass -> copy connection string:-
+mongodb+srv://<db_username>:<db_password>@cluster0.m10kzjy.mongodb.net/?appName=Cluster0
+# username: iwhf
+# password: Iwhf@1234
+
+# now go to compass -> add connection -> paste the above connection string -> connect
+
+# now connect using terminal mongo shell
+https://www.mongodb.com/docs/mongodb-shell/install/?operating-system=linux&linux-distribution=ubuntu&ubuntu-version=noble
+# install mongo shell
+wget https://downloads.mongodb.com/compass/mongosh-1.11.1-linux
+or 
+wget -qO- https://www.mongodb.org/static/pgp/server-8.0.asc | sudo tee /etc/apt/trusted.gpg.d/server-8.0.asc
+
+echo "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-8.0.list
+sudo apt-get update
+sudo apt-get install -y mongodb-mongosh
+mongosh --version
+
+# connect to mongo db using mongo shell
+atlas -> clusters -> connect -> mongo shell -> copy the connection string:-
+# now connect using the copied connection string
+mongosh "mongodb+srv://cluster0.m10kzjy.mongodb.net/" --apiVersion 1 --username gautam
+
+# connect mongodb to atlas using backup and restore
+# take backup of mongo db container
+sudo docker compose exec mongo_db bash
+
+# take backup using mongodump
+mongodump   --username root   --password example   --authenticationDatabase admin   --db mydb   --out dump/
+
+# now restore the backup to atlas
+# go to atlas -> clusters -> connect -> driver -> copy the connection string:-
+mongorestore   --uri "mongodb+srv://gautam:admin%40123@cluster0.m10kzjy.mongodb.net/"   dump
+# replace special characters in password with url encoded values
+# %40 for @
+# username: gautam
+# password: admin@123
+
+

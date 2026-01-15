@@ -1,0 +1,10 @@
+# frontend pipeline hit -> cache.sh service start -> refresh
+ 
+== if someone is trying to search/hit https://dev-app.carbium.io/ with external ip then it will notload 
+   what we have to do is run ./cache.sh(home/czlabs) and see the backend_app loga parallely
+   and see the ip hit the ./cache.sh several times and see the logs if ip is diff then add it to whitelist.
+
+# there env is saved in /opt/docker/jenkins/data/files/backend  of cache.sh 
+
+# a similar script is rpc-cache.sh for rpc-cabrium
+
